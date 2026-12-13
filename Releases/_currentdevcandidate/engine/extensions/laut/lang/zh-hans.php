@@ -92,6 +92,7 @@ $ext_lang = array(
     'station_top_artists_heading' => '常播艺人',
     'current_song_lastfm_link' => '在 Last.fm 上搜索',
     'disable_station_accent_label' => '禁用由电台标志自动提取的强调色',
+    'stream_via_bot_label' => '通过 TrustCenter 机器人加载直播流（已签名，但启动较慢）',
     'live_by_name_checkbox_label' => '也根据节目名称推断直播状态',
     'station_source_suffix' => '（laut.fm）',
     'station_description_fallback' => '该电台暂无介绍。',

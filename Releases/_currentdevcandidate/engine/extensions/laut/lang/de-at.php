@@ -92,6 +92,7 @@ $ext_lang = array(
     'station_top_artists_heading' => 'Häufig gespielte Artists',
     'current_song_lastfm_link' => 'Auf Last.fm suchen',
     'disable_station_accent_label' => 'Automatische Akzentfarbe aus dem Senderlogo ausschalten',
+    'stream_via_bot_label' => 'Livestream über den TrustCenter-Bot laden (signiert, startet aber langsamer)',
     'live_by_name_checkbox_label' => 'Live-Status zusätzlich aus dem Sendungsnamen ableiten',
     'station_source_suffix' => 'auf laut.fm',
     'station_description_fallback' => 'Für diesen Sender ist keine Beschreibung hinterlegt.',

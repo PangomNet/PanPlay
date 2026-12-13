@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../tc/retriever.php';
+
 const PANPLAY_LAUT_IMAGE_MAX_BYTES = 4194304;
 
 $source = isset($_GET['url']) ? trim((string) $_GET['url']) : '';
@@ -44,6 +46,15 @@ curl_setopt_array($handle, [
         return strlen($chunk);
     },
 ]);
+
+// External request through the bot: policy check, product User-Agent, signature.
+$botOptions = panplayTcCurlOptions('GET', $source, ['Accept: image/avif,image/webp,image/png,image/jpeg,image/gif;q=0.8']);
+if ($botOptions === null) {
+    curl_close($handle);
+    http_response_code(451);
+    exit;
+}
+curl_setopt_array($handle, $botOptions);
 
 $result = curl_exec($handle);
 $status = (int) curl_getinfo($handle, CURLINFO_HTTP_CODE);

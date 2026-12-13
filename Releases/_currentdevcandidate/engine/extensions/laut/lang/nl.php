@@ -92,6 +92,7 @@ $ext_lang = array(
     'station_top_artists_heading' => 'Veelgespeelde artiesten',
     'current_song_lastfm_link' => 'Zoeken op Last.fm',
     'disable_station_accent_label' => 'Automatische accentkleur van het zenderlogo uitschakelen',
+    'stream_via_bot_label' => 'Livestream laden via de TrustCenter-bot (ondertekend, maar start langzamer)',
     'live_by_name_checkbox_label' => 'Live-status ook afleiden uit de programmanaam',
     'station_source_suffix' => 'op laut.fm',
     'station_description_fallback' => 'Er is geen beschrijving beschikbaar voor deze zender.',

@@ -89,13 +89,55 @@ document.querySelector('[data-panplay-close-current]')?.addEventListener('click'
 window.addEventListener('popstate', () => showView(new URL(window.location.href).searchParams.get('view') || 'player', false));
 
 const themeSelect = document.querySelector('[data-panplay-theme-select]');
+const variantSelect = document.querySelector('[data-panplay-variant-select]');
+const variantField = document.querySelector('[data-panplay-variant-field]');
+const schemeSelect = document.querySelector('[data-panplay-scheme-select]');
+const themeCatalog = config.themes || {};
+
+function fillVariantSelect(theme) {
+    if (!variantSelect) return '';
+    const variants = themeCatalog[theme]?.variants || [];
+    variantSelect.replaceChildren(...variants.map((variant) => {
+        const option = document.createElement('option');
+        option.value = variant.id;
+        option.textContent = variant.label;
+        return option;
+    }));
+    if (variantField) variantField.hidden = variants.length === 0;
+    return variants[0]?.id || '';
+}
+
 themeSelect?.addEventListener('change', () => {
     const theme = themeSelect.value;
+    const root = document.documentElement;
     const stylesheet = document.getElementById('panplay-theme-stylesheet');
     if (stylesheet) stylesheet.href = `rscs/pwf/themes/${encodeURIComponent(theme)}.css`;
-    document.documentElement.dataset.pwfTheme = theme;
+    root.dataset.pwfTheme = theme;
+    // A new theme starts in its own variant and in the color scheme of its original design.
+    const variant = fillVariantSelect(theme);
+    if (variant) root.dataset.pwfThemeVariant = variant; else delete root.dataset.pwfThemeVariant;
+    const scheme = themeCatalog[theme]?.scheme;
+    if (scheme) {
+        root.dataset.pwfColorScheme = scheme;
+        if (schemeSelect) schemeSelect.value = scheme;
+    }
     const url = new URL(window.location.href);
     url.searchParams.set('theme', theme);
+    if (variant) url.searchParams.set('variant', variant); else url.searchParams.delete('variant');
+    if (scheme) url.searchParams.set('scheme', scheme);
+    window.history.replaceState(window.history.state, '', url);
+});
+variantSelect?.addEventListener('change', () => {
+    const root = document.documentElement;
+    if (variantSelect.value) root.dataset.pwfThemeVariant = variantSelect.value; else delete root.dataset.pwfThemeVariant;
+    const url = new URL(window.location.href);
+    if (variantSelect.value) url.searchParams.set('variant', variantSelect.value); else url.searchParams.delete('variant');
+    window.history.replaceState(window.history.state, '', url);
+});
+schemeSelect?.addEventListener('change', () => {
+    document.documentElement.dataset.pwfColorScheme = schemeSelect.value;
+    const url = new URL(window.location.href);
+    url.searchParams.set('scheme', schemeSelect.value);
     window.history.replaceState(window.history.state, '', url);
 });
 

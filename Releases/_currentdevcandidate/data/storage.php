@@ -19,7 +19,7 @@ $pro_name           = '<i class="fas fa-music"></i> Pan<span class="pangomfont t
 $pro_name_noformat  = '<i class="fas fa-music"></i> PanPlay'; //⚠
 $pro_name_cleartext = 'PanPlay'; //⚠
 $pro_version        = '0.3.0.0'; //⚠
-$pro_buildversion   = '1050'; //⚠
+$pro_buildversion   = '1051'; //⚠
 $pro_version_name   = 'Fieldrush'; //⚠
 $pro_releasedate    = 'TBD – in development'; //⚠ Not an actual date while the build is in progress. Set this to the real release date (the day it actually ships) once 0.3.0.0/Build 1050/Fieldrush is finished — not before.
 $is_prerelase       = true; // Set to true only for unstable test builds that should show the prerelease warning.
@@ -76,6 +76,11 @@ $cfg_compat_check   = true;           // Is browser compatibility check enabled?
 $cfg_panplay_cpm    = true;          // Use PanPlay CPM? This activates the Content Protection Mechanism (CPM) for baseaudio URLs. CPM checks local and optional CDN filter lists before playback.
 
 $cfg_panplay_cpm_by_cdn    = true;          // Use the central PanPlay CPM filter list from https://play.pangom.net/cpm/? The list is downloaded, cached locally, and checked locally. Playback URLs are not sent to Pangom/PanPlay during normal CPM checks.
+
+$cfg_tc_enabled     = true;           // Use the Pangom TrustCenter client ("the bot")? When an instance identity is configured below, PanPlay signs its own server-side requests (RFC 9421, tc-platform-v2), obeys the public central retrieval policy from tc.pangom.net, and relays external laut.fm data through the server. Set to false to disable all of it.
+$cfg_tc_instance_id = '';             // The instance ID your installation is registered under at the TrustCenter (e.g. 'panplay-live'). Leave empty if you are not registered: without an identity nothing is signed and the player talks to external services directly, exactly as before.
+$cfg_tc_key_file    = '';             // Absolute path to the instance's private Ed25519 key file (JWK JSON with member "d"). Keep it OUTSIDE the web root and never commit it. For a development machine you may use the untracked file data/tc-identity.local.php instead.
+$cfg_tc_base_url    = 'https://tc.pangom.net/'; // TrustCenter address (https only). Change it only for a private TrustCenter.
 
 $cfg_debug_mode     = false;          // Enable PHP debug output in the player runtime. If true, PanPlay sets error_reporting(E_ALL), display_errors=1, and display_startup_errors=1 early during initialization. If false, direct PHP error output is hidden from the player interface.
 

@@ -91,6 +91,7 @@ $ext_lang = array(
     'station_top_artists_heading' => 'Frequently played artists',
     'current_song_lastfm_link' => 'Search on Last.fm',
     'disable_station_accent_label' => 'Disable automatic accent color from the station logo',
+    'stream_via_bot_label' => 'Load the live stream through the TrustCenter bot (signed, but slower to start)',
     'live_by_name_checkbox_label' => 'Also derive live status from the show name',
     'station_source_suffix' => 'on laut.fm',
     'station_description_fallback' => 'No description is available for this station.',

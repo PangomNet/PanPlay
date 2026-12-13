@@ -93,6 +93,7 @@ $ext_lang = array(
     'station_top_artists_heading' => 'Artistes frequemment diffuses',
     'current_song_lastfm_link' => 'Rechercher sur Last.fm',
     'disable_station_accent_label' => 'Desactiver la couleur d\'accent automatique du logo de la station',
+    'stream_via_bot_label' => 'Charger le flux en direct via le bot TrustCenter (signe, mais demarrage plus lent)',
     'live_by_name_checkbox_label' => 'Deduire aussi le statut en direct a partir du nom de l\'emission',
     'station_source_suffix' => 'sur laut.fm',
     'station_description_fallback' => 'Aucune description n\'est disponible pour cette station.',

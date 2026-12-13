@@ -1,4 +1,17 @@
-﻿0.3.0.0 Fieldrush [Build 1050] (In Development)
+﻿0.3.0.0 Fieldrush [Build 1051] (In Development)
+- Completed in this build:
+    - Rebased the PWF interface on Pangom Web Framework 0.1.0-alpha.7 (Git commit 5e30d66). The bundled framework copy was replaced as a whole; PWF-SOURCE.md records version and commit.
+    - Themes now come from the bundled PWF. All 26 PWF themes are selectable, led by the eleven player designs (The Player, Lite, Loud, High Contrast, Glass, Deepin, Aqua, Aero, Experience, Chunky 90s, Metro). The list is read from the theme manifests, so a newer PWF brings its themes along without code changes. Theme names from earlier builds (for example panplay-default, panplay-winxp, glass) are still understood in links.
+    - Every theme now works in light and dark. A new Color scheme setting offers Light, Dark, and Automatic; a theme starts in the scheme of its original design (scheme= in the address). Themes with variants, such as Experience (Blue, Olive, Silver), get a Variant setting (variant= in the address). The new labels are translated into all 18 languages.
+    - Removed a style rule that PWF alpha.7 made unnecessary (it distorted the mobile menu chevron).
+    - Added the TrustCenter client, called "the bot" (engine/tc/). An installation registered at tc.pangom.net signs its own server-side requests (RFC 9421, Ed25519), identifies itself with the product User-Agent from the central policy, and obeys that policy, including the emergency stop and host blocks. The private instance key never ships with PanPlay; it stays in a file outside the web root (cfg_tc_instance_id and cfg_tc_key_file in data/storage.php). A self-hosted copy without an identity behaves exactly as before.
+    - All of PanPlay's own server-side external requests now go through the bot: the central CPM filter list, Baseaudio file analysis, and the laut.fm image proxy.
+    - With a bot identity, laut.fm station data (station, current song, history, schedule, listeners) and a station's Rich Content are no longer fetched by each visitor's browser but by the server through a same-origin relay (engine/relay.php) with a short server-side cache. This also lets Rich Content from station websites without browser (CORS) permission appear. If the relay cannot answer, the browser falls back to direct requests; a block by the central policy is final.
+    - Audio itself is never relayed by default: webstream (Baseaudio) audio always plays directly, and so does the laut.fm live stream for speed. New in the laut.fm settings, shown only when a bot identity exists: "Load the live stream through the TrustCenter bot" (lfmstreambot=y). It is signed but starts more slowly and holds one server process per listener.
+    - New command-line check for operators: php engine/tc/tc-status.php [--checkin] shows identity, central policy and bot readiness without printing any key material.
+    - Version bumped to Build 1051, still 0.3.0.0 Fieldrush.
+
+0.3.0.0 Fieldrush [Build 1050] (Prerelease)
 - Started work on this build:
     - Established the first PWF extension-slot contract. PWF-specific extension fragments now live below `engine/extensions/<extension>/pwf/` and are loaded through a central, mode-restricted loader with safe missing-slot fallbacks.
     - Migrated Baseaudio's brand, navigation registration, file-information view, extension settings, and client initialization into its new PWF fragment store as the first reference implementation.

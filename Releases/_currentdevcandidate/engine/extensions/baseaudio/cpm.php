@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../../tc/retriever.php';
+
 const PANPLAY_CPM_MAX_REMOTE_BYTES = 4 * 1024 * 1024;
 const PANPLAY_CPM_MAX_MERGED_BYTES = 8 * 1024 * 1024;
 const PANPLAY_CPM_MAX_IMPORTS = 8;
@@ -137,6 +139,13 @@ function panplayCpmFetchRemote(string $url): ?string
             return strlen($chunk);
         },
     ]);
+    // External request through the bot: central policy check, product User-Agent, signature.
+    $botOptions = panplayTcCurlOptions('GET', $url);
+    if ($botOptions === null) {
+        curl_close($ch);
+        return null;
+    }
+    curl_setopt_array($ch, $botOptions);
     $success = curl_exec($ch);
     $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);

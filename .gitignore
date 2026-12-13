@@ -4,3 +4,7 @@ internal/
 # StationHub-Linkdatenbank enthält echte Sender-/Nutzerdaten und wird nicht versioniert;
 # links.example.json im selben Ordner dient als Vorlage für die erwartete Struktur.
 StationHub/*/links.json
+# Per-installation TrustCenter identity override and caches (never part of a release;
+# the private instance key itself must live outside the repository altogether).
+Releases/**/data/tc-identity.local.php
+Releases/**/data/tc-cache/

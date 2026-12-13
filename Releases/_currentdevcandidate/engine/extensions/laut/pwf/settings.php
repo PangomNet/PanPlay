@@ -21,4 +21,10 @@ declare(strict_types=1);
         <input type="checkbox" name="stationaccent" value="n" data-panplay-checked-value="n" data-panplay-unchecked-value="y"<?= isset($_GET['stationaccent']) && $_GET['stationaccent'] === 'n' ? ' checked' : '' ?>>
         <span><?= h($et('disable_station_accent_label', 'Automatische Akzentfarbe aus dem Senderlogo ausschalten')) ?></span>
     </label>
+    <?php if (!empty($botAvailable)): ?>
+    <label class="pwf-check">
+        <input type="checkbox" name="lfmstreambot" value="y"<?= !empty($lautStreamViaBot) ? ' checked' : '' ?>>
+        <span><?= h($et('stream_via_bot_label', 'Livestream über den TrustCenter-Bot laden (signiert, startet aber langsamer)')) ?></span>
+    </label>
+    <?php endif; ?>
 </fieldset>

@@ -3,28 +3,19 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/engine/runtime-bootstrap.php';
 require_once __DIR__ . '/engine/extensions/pwf-slot-loader.php';
+require_once __DIR__ . '/engine/theme-catalog.php';
+require_once __DIR__ . '/engine/tc/retriever.php';
 
-const PANPLAY_ASSET_VERSION = '1050.7';
+const PANPLAY_ASSET_VERSION = '1051.1';
 const PANPLAY_CHANNEL = 'Milestone 1';
-const PWF_VERSION_USED = '0.1.0-alpha.6';
-const PWF_COMMIT_USED = '6a11ee8';
+const PWF_VERSION_USED = '0.1.0-alpha.7';
+const PWF_COMMIT_USED = '5e30d66';
 
 
 
-$themes = [
-    'panplay-default' => 'PanPlay Default', 'standard' => 'PWF Standard',
-    'panplay-glass' => 'Liquid Glass', 'panplay-aero' => 'Aero',
-    'panplay-aqua' => 'Mac OS X Aqua', 'panplay-winxp' => 'Windows XP Luna',
-    'panplay-win9x' => 'Windows 9x', 'panplay-deepin' => 'Deepin',
-    'panplay-cosmo' => 'Cosmo', 'panplay-light' => 'Light',
-    'panplay-hc-dark' => 'High Contrast Dark', 'panplay-laut' => 'laut.fm',
-];
-$themeAliases = [
-    'default' => 'panplay-default', 'glass' => 'panplay-glass', 'aero' => 'panplay-aero',
-    'aqua' => 'panplay-aqua', 'winxp' => 'panplay-winxp', 'win9x' => 'panplay-win9x',
-    'deepin' => 'panplay-deepin', 'cosmo' => 'panplay-cosmo', 'light' => 'panplay-light',
-    'hcdark' => 'panplay-hc-dark', 'laut' => 'panplay-laut',
-];
+// Themes come from the manifests of the bundled PWF (see engine/theme-catalog.php).
+$themeCatalog = panplayThemeCatalog(__DIR__ . '/rscs/pwf/themes');
+$themes = array_map(static fn(array $entry): string => $entry['name'], $themeCatalog);
 $languages = [
     'en' => 'English', 'en-us' => 'English (US)', 'en-uk' => 'English (UK)',
     'de' => 'Deutsch', 'de-at' => 'Deutsch (Österreich)', 'de-ch' => 'Deutsch (Schweiz)',
@@ -43,8 +34,9 @@ $t = static function (string $key, string $fallback) use ($lang) {
     return isset($lang[$key]) ? $lang[$key] : $fallback;
 };
 
-$requestedTheme = isset($_GET['theme']) ? strtolower(trim((string) $_GET['theme'])) : 'panplay-default';
-$theme = isset($themes[$requestedTheme]) ? $requestedTheme : ($themeAliases[$requestedTheme] ?? 'panplay-default');
+$theme = panplayResolveTheme($themeCatalog, isset($_GET['theme']) ? (string) $_GET['theme'] : '');
+$themeVariant = panplayResolveVariant($themeCatalog, $theme, isset($_GET['variant']) ? (string) $_GET['variant'] : '');
+$colorScheme = panplayResolveScheme($themeCatalog, $theme, isset($_GET['scheme']) ? (string) $_GET['scheme'] : '');
 $mode = 'none';
 $station = '';
 $sourceName = $t('shell_no_source', 'Keine Audioquelle ausgewählt');
@@ -73,6 +65,16 @@ if (isset($_GET['lfmstream'])) {
         $sourceName = basename($path) !== '' ? rawurldecode(basename($path)) : (string) parse_url($candidate, PHP_URL_HOST);
     }
 }
+
+// --- TrustCenter bot (engine/tc/retriever.php) ------------------------------
+// With a registered instance identity, external laut.fm data and station content
+// are fetched by the server as a signing, policy-obeying client (engine/relay.php)
+// instead of directly by the browser. Webstream audio always plays directly; the
+// laut.fm live stream plays directly unless the visitor opts in (lfmstreambot=y).
+$botAvailable = panplayTcHasIdentity();
+$lautStreamViaBot = $botAvailable && $mode === 'laut.fm' && $station !== ''
+    && isset($_GET['lfmstreambot']) && in_array(strtolower((string) $_GET['lfmstreambot']), ['y', 'j', '1'], true);
+$audioSrc = $lautStreamViaBot ? 'engine/relay.php?svc=stream&station=' . rawurlencode($station) : $streamUrl;
 
 // --- Language: core $lang comes from engine/lang_loader.php (already loaded by
 // engine/runtime-bootstrap.php at the top of this file). Every extension keeps
@@ -206,7 +208,19 @@ $clientI18n = [
     'artworkAltPrefix' => $t('artwork_alt_prefix', 'Bild zu'),
 ];
 $extensionModule = panplayLoadPwfSlot($mode, 'client', [], '');
+$clientThemes = [];
+foreach ($themeCatalog as $themeId => $themeEntry) {
+    $clientThemes[$themeId] = [
+        'scheme' => $themeEntry['scheme'],
+        'variants' => array_map(
+            static fn(array $variant): array => ['id' => $variant['id'], 'label' => panplayVariantLabel($variant, $selectedLanguage)],
+            $themeEntry['variants']
+        ),
+    ];
+}
 $clientConfig = [
+    'relay' => ['enabled' => $botAvailable, 'url' => 'engine/relay.php'],
+    'themes' => $clientThemes,
     'labels' => $allViewLabels,
     'i18n' => $clientI18n,
     'mode' => $mode,
@@ -219,7 +233,7 @@ $clientConfig = [
 $clientConfigJson = json_encode($clientConfig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?>
 <!doctype html>
-<html lang="<?= h((string) $language) ?>" data-pwf-theme="<?= h($theme) ?>" data-pwf-color-scheme="dark" data-pwf-contrast="standard" data-pwf-motion="auto">
+<html lang="<?= h((string) $language) ?>" data-pwf-theme="<?= h($theme) ?>"<?= $themeVariant !== '' ? ' data-pwf-theme-variant="' . h($themeVariant) . '"' : '' ?> data-pwf-color-scheme="<?= h($colorScheme) ?>" data-pwf-contrast="standard" data-pwf-motion="auto">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -279,8 +293,8 @@ $clientConfigJson = json_encode($clientConfig, JSON_UNESCAPED_UNICODE | JSON_UNE
         <?php if ($showPlayWith): ?><section class="panplay-view pwf-content-section" data-panplay-view-panel="playwith"<?= hiddenView('playwith', $view) ?>><div class="pwf-section-heading"><h1><?= h($allViewLabels['playwith']) ?></h1></div><p><?= h($t('switch_player_desc', 'Öffne diese Audioquelle in einem anderen Dienst oder Abspielprogramm.')) ?></p><div class="panplay-service-grid" data-panplay-service-links><a class="pwf-button" href="<?= h($streamUrl) ?>" target="_blank" rel="noopener noreferrer"><?= h($t('direct_stream_url_label', 'Direkte Stream-URL')) ?></a></div></section><?php endif; ?>
 
         <section class="panplay-view pwf-content-section" data-panplay-view-panel="settings"<?= hiddenView('settings', $view) ?>><div class="pwf-section-heading"><h1><?= h($allViewLabels['settings']) ?></h1></div><form class="panplay-settings-panel" data-panplay-settings-form>
-            <fieldset class="pwf-panel panplay-settings-group"><legend><?= h($t('settings_lang_theme_legend', 'Sprache und Theme')) ?></legend><label class="pwf-field"><span class="pwf-label"><?= h($t('settingspanel_lang_title', 'Sprache')) ?></span><select class="pwf-select" name="hl"><?php foreach ($languages as $id => $name): ?><option value="<?= h($id) ?>"<?= $id === $selectedLanguage ? ' selected' : '' ?>><?= h($name) ?></option><?php endforeach; ?></select></label><label class="pwf-field"><span class="pwf-label"><?= h($t('settingspanel_theme_title', 'Theme')) ?></span><select class="pwf-select" name="theme" data-panplay-theme-select><?php foreach ($themes as $id => $name): ?><option value="<?= h($id) ?>"<?= $id === $theme ? ' selected' : '' ?>><?= h($name) ?></option><?php endforeach; ?></select></label></fieldset>
-            <?php panplayLoadPwfSlot($mode, 'settings', compact('t', 'et', 'streamUrl', 'allViewLabels', 'hideLautWindows', 'cfg_panplay_cpm', 'cfg_panplay_cpm_by_cdn')); ?>
+            <fieldset class="pwf-panel panplay-settings-group"><legend><?= h($t('settings_lang_theme_legend', 'Sprache und Theme')) ?></legend><label class="pwf-field"><span class="pwf-label"><?= h($t('settingspanel_lang_title', 'Sprache')) ?></span><select class="pwf-select" name="hl"><?php foreach ($languages as $id => $name): ?><option value="<?= h($id) ?>"<?= $id === $selectedLanguage ? ' selected' : '' ?>><?= h($name) ?></option><?php endforeach; ?></select></label><label class="pwf-field"><span class="pwf-label"><?= h($t('settingspanel_theme_title', 'Theme')) ?></span><select class="pwf-select" name="theme" data-panplay-theme-select><?php foreach ($themes as $id => $name): ?><option value="<?= h($id) ?>"<?= $id === $theme ? ' selected' : '' ?>><?= h($name) ?></option><?php endforeach; ?></select></label><label class="pwf-field" data-panplay-variant-field<?= $themeCatalog[$theme]['variants'] === [] ? ' hidden' : '' ?>><span class="pwf-label"><?= h($t('settings_theme_variant_label', 'Variante')) ?></span><select class="pwf-select" name="variant" data-panplay-variant-select><?php foreach ($themeCatalog[$theme]['variants'] as $variant): ?><option value="<?= h($variant['id']) ?>"<?= $variant['id'] === $themeVariant ? ' selected' : '' ?>><?= h(panplayVariantLabel($variant, $selectedLanguage)) ?></option><?php endforeach; ?></select></label><label class="pwf-field"><span class="pwf-label"><?= h($t('settings_color_scheme_label', 'Farbschema')) ?></span><select class="pwf-select" name="scheme" data-panplay-scheme-select><option value="light"<?= $colorScheme === 'light' ? ' selected' : '' ?>><?= h($t('settings_color_scheme_light', 'Hell')) ?></option><option value="dark"<?= $colorScheme === 'dark' ? ' selected' : '' ?>><?= h($t('settings_color_scheme_dark', 'Dunkel')) ?></option><option value="auto"<?= $colorScheme === 'auto' ? ' selected' : '' ?>><?= h($t('settings_color_scheme_auto', 'Automatisch')) ?></option></select></label></fieldset>
+            <?php panplayLoadPwfSlot($mode, 'settings', compact('t', 'et', 'streamUrl', 'allViewLabels', 'hideLautWindows', 'cfg_panplay_cpm', 'cfg_panplay_cpm_by_cdn', 'botAvailable', 'lautStreamViaBot')); ?>
             <div class="panplay-settings-actions"><button class="pwf-button pwf-button--primary" type="submit"><?= h($t('apply', 'Anwenden')) ?></button></div>
         </form></section>
 
@@ -300,7 +314,7 @@ $clientConfigJson = json_encode($clientConfig, JSON_UNESCAPED_UNICODE | JSON_UNE
         <button class="panplay-transport__button" type="button" data-panplay-cast aria-label="<?= h($t('cast_action_label', 'Auf Google Cast-Gerät wiedergeben')) ?>" title="Google Cast" hidden><svg class="pwf-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18v3h3a3 3 0 0 0-3-3Zm0-4v2a5 5 0 0 1 5 5h2a7 7 0 0 0-7-7Zm0-4v2a9 9 0 0 1 9 9h2A11 11 0 0 0 2 10Zm3-7a3 3 0 0 0-3 3v2h2V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-4v2h4a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3Z" fill="currentColor" stroke="none"/></svg></button>
         <div class="panplay-mobile-volume"><button class="panplay-transport__volume-button" type="button" data-panplay-mobile-volume-toggle aria-expanded="false" aria-controls="panplay-mobile-volume" aria-label="<?= h($t('volume_label', 'Lautstärke')) ?>"<?= $streamUrl === '' ? ' disabled' : '' ?>><svg class="pwf-icon" data-panplay-icon-volume viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm11.5.1v5.8a4 4 0 0 0 0-5.8Zm0-3.3v2.1a6 6 0 0 1 0 8.2v2.1a8 8 0 0 0 0-12.4Z" fill="currentColor" stroke="none"/></svg><svg class="pwf-icon" data-panplay-icon-muted viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 9v6h4l5 4V5L8 9H4Zm12.2 1.4L18.6 8 20 9.4 17.6 12l2.4 2.6-1.4 1.4-2.4-2.4-2.4 2.4-1.4-1.4 2.4-2.6-2.4-2.6L13.8 8Z" fill="currentColor" stroke="none"/></svg></button><div class="panplay-mobile-volume__panel" id="panplay-mobile-volume" hidden><label class="panplay-visually-hidden" for="panplay-mobile-volume-range"><?= h($t('volume_label', 'Lautstärke')) ?></label><input id="panplay-mobile-volume-range" class="pwf-range" type="range" min="0" max="1" step="0.05" value="0.5" data-panplay-volume<?= $streamUrl === '' ? ' disabled' : '' ?>></div></div>
     </div>
-    <audio id="panplay-audio" preload="none"<?= $streamUrl !== '' ? ' src="' . h($streamUrl) . '"' : '' ?>></audio>
+    <audio id="panplay-audio" preload="none"<?= $audioSrc !== '' ? ' src="' . h($audioSrc) . '"' : '' ?>></audio>
 </div></footer>
 <script id="panplay-bootstrap" type="application/json"><?= $clientConfigJson ?: '{}' ?></script>
 <?php if ($streamUrl !== ''): ?><script src="src/assets/vendor/castjs/cast.min.js" defer></script><?php endif; ?>

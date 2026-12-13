@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../../tc/retriever.php';
+
 const PANPLAY_BASEAUDIO_METADATA_MAX_BYTES = 33554432;
 const PANPLAY_BASEAUDIO_METADATA_MAX_ARTWORK_BYTES = 2097152;
 const PANPLAY_BASEAUDIO_METADATA_CACHE_SECONDS = 86400;
@@ -189,7 +191,8 @@ function panplayBaseaudioMetadataValidateUrl(string $url): ?array
     ];
 }
 
-function panplayBaseaudioMetadataCurlBase($handle, array $target): void
+/** Returns false if the central TrustCenter policy forbids this retrieval. */
+function panplayBaseaudioMetadataCurlBase($handle, array $target, string $method = 'GET'): bool
 {
     $resolvedIp = strpos($target['ip'], ':') !== false ? '[' . $target['ip'] . ']' : $target['ip'];
     curl_setopt_array($handle, [
@@ -203,6 +206,14 @@ function panplayBaseaudioMetadataCurlBase($handle, array $target): void
         CURLOPT_HTTPHEADER => ['Accept: audio/*, application/octet-stream;q=0.5, */*;q=0.1'],
         CURLOPT_RESOLVE => [$target['host'] . ':' . $target['port'] . ':' . $resolvedIp],
     ]);
+
+    // External request through the bot: policy check, product User-Agent, signature.
+    $botOptions = panplayTcCurlOptions($method, $target['url'], ['Accept: audio/*, application/octet-stream;q=0.5, */*;q=0.1']);
+    if ($botOptions === null) {
+        return false;
+    }
+    curl_setopt_array($handle, $botOptions);
+    return true;
 }
 
 function panplayBaseaudioMetadataInspectRemote(string $url): ?array
@@ -215,7 +226,10 @@ function panplayBaseaudioMetadataInspectRemote(string $url): ?array
 
         $headers = [];
         $handle = curl_init($target['url']);
-        panplayBaseaudioMetadataCurlBase($handle, $target);
+        if (!panplayBaseaudioMetadataCurlBase($handle, $target, 'HEAD')) {
+            curl_close($handle);
+            return null;
+        }
         curl_setopt_array($handle, [
             CURLOPT_NOBODY => true,
             CURLOPT_HEADERFUNCTION => static function ($curl, string $line) use (&$headers): int {
@@ -278,7 +292,11 @@ function panplayBaseaudioMetadataDownload(array $remote, string $temporaryFile):
 
     $written = 0;
     $handle = curl_init($remote['target']['url']);
-    panplayBaseaudioMetadataCurlBase($handle, $remote['target']);
+    if (!panplayBaseaudioMetadataCurlBase($handle, $remote['target'], 'GET')) {
+        curl_close($handle);
+        fclose($fileHandle);
+        return false;
+    }
     curl_setopt_array($handle, [
         CURLOPT_RETURNTRANSFER => false,
         CURLOPT_WRITEFUNCTION => static function ($curl, string $chunk) use ($fileHandle, &$written): int {

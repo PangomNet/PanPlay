@@ -2,12 +2,36 @@ import { renderMarkdown } from '../../../../rscs/pwf/markdown-viewer.js';
 
 export function init(core) {
     const {
-        i18n, stationId, params, mediaState, showView, setText, setPlaybackStatus,
+        config, i18n, stationId, params, mediaState, showView, setText, setPlaybackStatus,
         normalizeList, setArtwork, updateMediaMetadata, updateSong,
     } = core;
     if (!stationId) return;
 
+    // With a registered TrustCenter identity the server retrieves external data as a
+    // signing, policy-obeying client (engine/relay.php). Without one the browser asks directly.
+    const relayUrl = config.relay?.enabled ? config.relay.url : '';
+
+    /**
+     * Ask the relay. Returns the Response, or null if the relay cannot answer and the
+     * direct request may be tried. A central policy block (451) is final and throws.
+     */
+    async function relayFetch(query) {
+        if (!relayUrl) return null;
+        try {
+            const url = new URL(relayUrl, window.location.href);
+            Object.entries(query).forEach(([key, value]) => url.searchParams.set(key, value));
+            const response = await fetch(url.href, { credentials: 'same-origin' });
+            if (response.status === 451) throw Object.assign(new Error('Retrieval blocked by the central TrustCenter policy'), { policyBlocked: true });
+            if (response.ok || response.status === 404) return response;
+        } catch (error) {
+            if (error.policyBlocked) throw error;
+        }
+        return null;
+    }
+
     async function fetchJson(path = '') {
+        const relayed = await relayFetch({ svc: 'laut', station: stationId, path });
+        if (relayed?.ok) return relayed.json();
         const response = await fetch(`https://api.laut.fm/station/${encodeURIComponent(stationId)}${path}`, {
             headers: { Accept: 'application/json' },
         });
@@ -40,8 +64,12 @@ export function init(core) {
             source.pathname = '/playercontent.md';
             source.search = '';
             source.hash = '';
-            const response = await fetch(source.href, { headers: { Accept: 'text/markdown, text/plain;q=0.9' } });
-            if (!response.ok || new URL(response.url).origin !== source.origin) return;
+            let response = await relayFetch({ svc: 'rich', site: source.origin });
+            if (response && !response.ok) return; // the station has no playercontent.md
+            if (!response) {
+                response = await fetch(source.href, { headers: { Accept: 'text/markdown, text/plain;q=0.9' } });
+                if (!response.ok || new URL(response.url).origin !== source.origin) return;
+            }
             if (Number(response.headers.get('content-length') || 0) > 524288) return;
             const markdown = await response.text();
             if (!markdown.trim() || markdown.length > 524288) return;
@@ -138,7 +166,8 @@ export function init(core) {
 
     async function applyStationAccent(imageUrl) {
         if (!imageUrl || params.get('stationaccent') === 'n') return;
-        const sources = [imageUrl];
+        // The direct image is not readable without CORS; with the bot the server-side proxy is the way.
+        const sources = relayUrl ? [] : [imageUrl];
         try {
             const proxy = new URL('engine/extensions/laut/imageproxy.php', window.location.href);
             proxy.searchParams.set('url', imageUrl);

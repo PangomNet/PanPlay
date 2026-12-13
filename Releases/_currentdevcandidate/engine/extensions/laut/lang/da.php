@@ -91,6 +91,7 @@ $ext_lang = array(
     'station_top_artists_heading' => 'Ofte spillede kunstnere',
     'current_song_lastfm_link' => 'Sog paa Last.fm',
     'disable_station_accent_label' => 'Deaktiver automatisk accentfarve fra stationslogoet',
+    'stream_via_bot_label' => 'Indlæs livestreamen via TrustCenter-botten (signeret, men starter langsommere)',
     'live_by_name_checkbox_label' => 'Udled ogsaa livestatus ud fra programnavnet',
     'station_source_suffix' => 'paa laut.fm',
     'station_description_fallback' => 'Der er ingen beskrivelse tilgaengelig for denne station.',

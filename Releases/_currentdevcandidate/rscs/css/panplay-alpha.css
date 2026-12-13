@@ -277,8 +277,6 @@
     .panplay-brand__note { font-size: 1.2rem; }
     .panplay-brand [data-panplay-brand-label] { display: none; }
     .pwf-app__mobile-disclosure { width: 2.15rem; height: 2.15rem; flex-basis: 2.15rem; }
-    .pwf-app__mobile-disclosure::before,
-    .pwf-app__mobile-disclosure::after { width: 0.9rem; }
 }
 @media (max-width: 48rem) {
     .panplay-brand small { display: none; }
