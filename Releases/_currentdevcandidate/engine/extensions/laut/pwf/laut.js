@@ -1,9 +1,10 @@
 import { renderMarkdown } from '../../../../rscs/pwf/markdown-viewer.js';
+import { createTile } from '../../../../rscs/javascript/panplay-icons.js';
 
 export function init(core) {
     const {
         config, i18n, stationId, params, mediaState, showView, setText, setPlaybackStatus,
-        normalizeList, setArtwork, updateMediaMetadata, updateSong,
+        normalizeList, setArtwork, updateMediaMetadata, updateSong, appendFact, formatDuration, formatDateTime, setMarquee,
     } = core;
     if (!stationId) return;
 
@@ -88,7 +89,7 @@ export function init(core) {
         }
     }
 
-    function addExternalLink(container, label, url, className = 'pwf-button') {
+    function addExternalLink(container, label, url, className = 'pwf-button', iconId = '') {
         if (!container || !url) return;
         try {
             const parsed = new URL(url, window.location.href);
@@ -98,12 +99,20 @@ export function init(core) {
             link.href = parsed.href;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
-            link.textContent = label;
+            const icon = iconId ? createTile(iconId, 'color') : null;
+            if (icon) {
+                link.classList.add('panplay-share-button');
+                const caption = document.createElement('span');
+                caption.textContent = label;
+                link.append(icon, caption);
+            } else {
+                link.textContent = label;
+            }
             container.append(link);
         } catch { /* Invalid third-party URLs are ignored. */ }
     }
 
-    function addStationIconLink(container, label, url, imagePath) {
+    function addStationIconLink(container, label, url, iconId) {
         if (!container || !url) return;
         try {
             const parsed = new URL(url, window.location.href);
@@ -115,10 +124,8 @@ export function init(core) {
             link.rel = 'noopener noreferrer';
             link.title = label;
             link.setAttribute('aria-label', label);
-            const image = document.createElement('img');
-            image.src = imagePath;
-            image.alt = '';
-            link.append(image);
+            const icon = createTile(iconId, 'color');
+            if (icon) link.append(icon);
             container.append(link);
         } catch { /* Invalid third-party URLs are ignored. */ }
     }
@@ -150,17 +157,17 @@ export function init(core) {
         const parties = station.third_parties || {};
         if (socialTarget) {
             socialTarget.replaceChildren();
-            addStationIconLink(socialTarget, 'Website', thirdPartyUrl(parties.website), 'rscs/imglibs/social/homepage_link/link-tealwhite.png');
-            addStationIconLink(socialTarget, 'X', thirdPartyUrl(parties.twitter, 'x.com'), 'rscs/imglibs/social/x/x-blackwhite.png');
-            addStationIconLink(socialTarget, 'Facebook', thirdPartyUrl(parties.facebook, 'facebook.com'), 'rscs/imglibs/social/facebook/fb-color.png');
-            addStationIconLink(socialTarget, 'Instagram', thirdPartyUrl(parties.instagram, 'instagram.com'), 'rscs/imglibs/social/instagramm/ig-color.png');
+            addStationIconLink(socialTarget, 'Website', thirdPartyUrl(parties.website), 'website');
+            addStationIconLink(socialTarget, 'X', thirdPartyUrl(parties.twitter, 'x.com'), 'x');
+            addStationIconLink(socialTarget, 'Facebook', thirdPartyUrl(parties.facebook, 'facebook.com'), 'facebook');
+            addStationIconLink(socialTarget, 'Instagram', thirdPartyUrl(parties.instagram, 'instagram.com'), 'instagram');
         }
         if (serviceTarget) {
             serviceTarget.querySelectorAll('.panplay-api-service').forEach((item) => item.remove());
-            addExternalLink(serviceTarget, 'laut.fm', `https://laut.fm/${encodeURIComponent(station.name || stationId)}`, 'pwf-button panplay-api-service');
-            addExternalLink(serviceTarget, 'TuneIn', thirdPartyUrl(parties.tunein, 'tunein.com'), 'pwf-button panplay-api-service');
-            addExternalLink(serviceTarget, 'radio.de', thirdPartyUrl(parties.radiode, 'radio.de'), 'pwf-button panplay-api-service');
-            addExternalLink(serviceTarget, 'Phonostar', thirdPartyUrl(parties.phonostar, 'phonostar.de'), 'pwf-button panplay-api-service');
+            addExternalLink(serviceTarget, 'laut.fm', `https://laut.fm/${encodeURIComponent(station.name || stationId)}`, 'pwf-button panplay-api-service', 'laut');
+            addExternalLink(serviceTarget, 'TuneIn', thirdPartyUrl(parties.tunein, 'tunein.com'), 'pwf-button panplay-api-service', 'tunein');
+            addExternalLink(serviceTarget, 'radio.de', thirdPartyUrl(parties.radiode, 'radio.de'), 'pwf-button panplay-api-service', 'radiode');
+            addExternalLink(serviceTarget, 'Phonostar', thirdPartyUrl(parties.phonostar, 'phonostar.de'), 'pwf-button panplay-api-service', 'phonostar');
         }
     }
 
@@ -273,15 +280,53 @@ export function init(core) {
             showButton.hidden = false;
             showButton.onclick = () => showView('schedule');
         }
-        const descriptionCard = document.querySelector('[data-panplay-station-summary-card]');
-        if (descriptionCard && station.description) {
-            setText('[data-panplay-station-summary]', station.description);
-            descriptionCard.hidden = false;
-            revealRichGrid();
-        }
+        // The station description runs as a marquee above the player bar.
+        setMarquee(station.description);
         loadStationRichContent(thirdPartyUrl(station.third_parties?.website));
         updateMediaMetadata();
     }
+
+    function lastfmTrackUrl(artist, title) {
+        return `https://www.last.fm/search/tracks?q=${encodeURIComponent(`${artist} - ${title}`)}`;
+    }
+
+    function openSongDetail(song) {
+        const artist = song.artist?.name || '';
+        const title = song.title || '';
+        setText('[data-panplay-song-title]', title);
+        setText('[data-panplay-song-artist]', artist);
+        const art = song.artist?.image || song.image || mediaState.station?.images?.station_640x640 || mediaState.station?.images?.station || '';
+        setArtwork('[data-panplay-song-art]', '[data-panplay-song-art-fallback]', art, `${i18n.artworkAltPrefix || 'Bild zu'} ${artist}`);
+        const facts = document.querySelector('[data-panplay-song-facts]');
+        if (facts) {
+            facts.replaceChildren();
+            appendFact(facts, i18n.factAlbumLabel || 'Album', song.album);
+            appendFact(facts, i18n.factGenreLabel || 'Genre', song.genre, song.genre ? `https://www.last.fm/tag/${encodeURIComponent(song.genre)}` : '');
+            appendFact(facts, i18n.factYearLabel || 'Jahr', song.releaseyear || song.year);
+            appendFact(facts, i18n.factDurationLabel || 'Dauer', formatDuration(song.length || song.duration));
+            appendFact(facts, i18n.factStartedLabel || 'Gestartet', formatDateTime(song.started_at));
+            appendFact(facts, i18n.factEndsLabel || 'Endet', formatDateTime(song.ends_at));
+            appendFact(facts, i18n.songAddedLabel || 'Zu laut.fm hinzugefügt', formatDateTime(song.created_at));
+        }
+        const links = document.querySelector('[data-panplay-song-links]');
+        if (links) {
+            links.replaceChildren();
+            const entries = [[i18n.songLastfmTrackLabel || 'Titel auf Last.fm ansehen', lastfmTrackUrl(artist, title)]];
+            if (artist) entries.push([i18n.songLastfmArtistLabel || 'Interpret auf Last.fm', `https://www.last.fm/music/${encodeURIComponent(artist)}`]);
+            entries.forEach(([label, href]) => {
+                const anchor = document.createElement('a');
+                anchor.className = 'pwf-button';
+                anchor.href = href;
+                anchor.target = '_blank';
+                anchor.rel = 'noopener noreferrer';
+                anchor.textContent = label;
+                links.append(anchor);
+            });
+        }
+        showView('song');
+    }
+
+    document.querySelector('[data-panplay-song-back]')?.addEventListener('click', () => showView('history'));
 
     function renderHistory(songs) {
         const target = document.querySelector('[data-panplay-history]');
@@ -296,9 +341,13 @@ export function init(core) {
             time.textContent = Number.isNaN(parsed.valueOf()) ? '' : parsed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const link = document.createElement('a');
             const artist = song.artist?.name || 'Unbekannter Interpret';
-            link.href = `https://www.last.fm/search/tracks?q=${encodeURIComponent(`${artist} - ${song.title || ''}`)}`;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
+            // Opens PanPlay's own detail page first; Last.fm is reached from there.
+            link.href = '?view=song';
+            link.addEventListener('click', (event) => {
+                if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                openSongDetail(song);
+            });
             const title = document.createElement('strong');
             title.textContent = song.title || 'Unbekannter Titel';
             const by = document.createElement('small');
@@ -370,7 +419,13 @@ export function init(core) {
         }
         if (current instanceof HTMLDetailsElement) current.open = true;
         current?.classList.add('is-current');
-        current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        // Scroll only inside the schedule panel: scrollIntoView() would also move the (overflow: hidden)
+        // page frame, pushing the whole interface upwards until the next reload.
+        const panel = current?.closest('.panplay-view');
+        if (current && panel) {
+            const offset = current.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
+            panel.scrollTo({ top: Math.max(0, offset - (panel.clientHeight - current.clientHeight) / 2), behavior: 'smooth' });
+        }
     }
 
     function syncLautSongUi({ song = {}, title = '', artist = '', artwork = '' }) {

@@ -12,6 +12,7 @@ declare(strict_types=1);
  *
  *   ?svc=status                      is the bot available? (JSON)
  *   ?svc=laut&station=X&path=/Y      laut.fm station API (JSON, short server cache)
+ *   ?svc=lautsearch&q=TEXT           laut.fm station search (JSON, short server cache)
  *   ?svc=rich&site=https://host/     station website's /playercontent.md
  *   ?svc=stream&station=X            laut.fm live stream audio (opt-in, see below)
  *
@@ -128,6 +129,30 @@ function panplayRelayLaut(): never
         panplayRelayFetchFailure($failure ?? ['error' => 'upstream-error', 'status' => 502]);
     }
     panplayRelayRespond($payload, 'application/json; charset=utf-8', min(5, $ttl));
+}
+
+function panplayRelayLautSearch(): never
+{
+    $query = trim((string) ($_GET['q'] ?? ''));
+    $length = function_exists('mb_strlen') ? mb_strlen($query, 'UTF-8') : strlen($query);
+    if ($length < 2 || $length > 60 || preg_match('/[\x00-\x1F\x7F]/', $query) === 1) {
+        panplayRelayFail('invalid-query', 400);
+    }
+    $url = 'https://api.laut.fm/search/stations?limit=24&query=' . rawurlencode($query);
+
+    $failure = null;
+    $payload = panplayRelayCached('lautsearch|' . mb_strtolower($query, 'UTF-8'), 120, static function () use ($url, &$failure): ?array {
+        $result = panplayTcFetch($url, 'application/json', PANPLAY_RELAY_JSON_MAX_BYTES, 10, 0);
+        if (!$result['ok'] || json_decode($result['body'], true) === null) {
+            $failure = $result['ok'] ? ['error' => 'invalid-json', 'status' => 502] + $result : $result;
+            return null;
+        }
+        return ['status' => 200, 'type' => 'application/json; charset=utf-8', 'body' => $result['body']];
+    });
+    if ($payload === null) {
+        panplayRelayFetchFailure($failure ?? ['error' => 'upstream-error', 'status' => 502]);
+    }
+    panplayRelayRespond($payload, 'application/json; charset=utf-8', 30);
 }
 
 function panplayRelayRich(): never
@@ -269,6 +294,7 @@ if (!panplayTcHasIdentity()) {
 
 match ($service) {
     'laut' => panplayRelayLaut(),
+    'lautsearch' => panplayRelayLautSearch(),
     'rich' => panplayRelayRich(),
     'stream' => panplayRelayStream(),
     default => panplayRelayFail('unknown-service', 400),

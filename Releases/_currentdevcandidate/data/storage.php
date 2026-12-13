@@ -18,9 +18,9 @@ $firstrundone = true;
 $pro_name           = '<i class="fas fa-music"></i> Pan<span class="pangomfont text-danger">Play</span>'; //⚠
 $pro_name_noformat  = '<i class="fas fa-music"></i> PanPlay'; //⚠
 $pro_name_cleartext = 'PanPlay'; //⚠
-$pro_version        = '0.3.0.0'; //⚠
-$pro_buildversion   = '1051'; //⚠
-$pro_version_name   = 'Fieldrush'; //⚠
+$pro_version        = '0.4.0.0'; //⚠
+$pro_buildversion   = '1060'; //⚠
+$pro_version_name   = 'Foxglove'; //⚠
 $pro_releasedate    = 'TBD – in development'; //⚠ Not an actual date while the build is in progress. Set this to the real release date (the day it actually ships) once 0.3.0.0/Build 1050/Fieldrush is finished — not before.
 $is_prerelase       = true; // Set to true only for unstable test builds that should show the prerelease warning.
 
@@ -62,9 +62,6 @@ $privacy_url = $pro_privacy_useremotesopurce ? $pro_privacy_link : 'engine/legal
 $impress_url_external = $pro_imprint_useremotesopurce;
 $impress_url = $pro_imprint_useremotesopurce ? $pro_imprint_link : 'engine/legal/index.php?doc=imprint';
 
-// bluescreen-Page-Paths
-$blus_header_path = 'engine/error/pages/bluescreen-head.html';
-$blus_footer_path = 'engine/error/pages/bluescreen-bottom.html';
 
 
 // --- Global Behavior Flags ---
@@ -82,6 +79,9 @@ $cfg_tc_instance_id = '';             // The instance ID your installation is re
 $cfg_tc_key_file    = '';             // Absolute path to the instance's private Ed25519 key file (JWK JSON with member "d"). Keep it OUTSIDE the web root and never commit it. For a development machine you may use the untracked file data/tc-identity.local.php instead.
 $cfg_tc_base_url    = 'https://tc.pangom.net/'; // TrustCenter address (https only). Change it only for a private TrustCenter.
 
+$cfg_visuals       = true;            // Offer the audio visualizations (three.js, loaded only when one is switched on)? If false, this instance never shows the visualization selector or loads any visualization code, whatever a link asks for. A single link can switch them off with ?visuals=n, and ?visual=<name> picks the starting one (alchemy, battery, bars, orbs, geist, boom; ?visual=off for none).
+$cfg_marquee       = true;            // Show the station description as a scrolling line above the player bar? If false, this instance never shows it; a single link can switch it off with ?marquee=n.
+$cfg_source_lock   = false;          // Fixed playback interface? If true, this instance never offers the source chooser (laut.fm search, stream address, local file) and the player cannot be switched to another source; the page then only plays what the link specifies. A single link can request the same with ?sourcelock=y.
 $cfg_debug_mode     = false;          // Enable PHP debug output in the player runtime. If true, PanPlay sets error_reporting(E_ALL), display_errors=1, and display_startup_errors=1 early during initialization. If false, direct PHP error output is hidden from the player interface.
 
 $about_show_documentation_link = true; // provide a link to PanPlay's documentation page in the player About dialog.

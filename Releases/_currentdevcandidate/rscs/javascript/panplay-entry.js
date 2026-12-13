@@ -1,5 +1,5 @@
 const entryUrl = new URL(import.meta.url);
-const coreUrl = new URL('./panplay-alpha.js', entryUrl);
+const coreUrl = new URL('./panplay.js', entryUrl);
 coreUrl.search = entryUrl.search;
 
 const core = await import(coreUrl.href);
@@ -16,4 +16,20 @@ if (extensionPath) {
     if (typeof extension.init === 'function') {
         await extension.init(core);
     }
+}
+
+// The source chooser (laut.fm search, local file) is part of the page in every mode.
+if (document.querySelector('[data-panplay-source-chooser]')) {
+    const sourceUrl = new URL('./panplay-source.js', entryUrl);
+    sourceUrl.search = entryUrl.search;
+    const source = await import(sourceUrl.href);
+    source.init(core);
+}
+
+// Ambient cover background and visualizations (three.js is only loaded once a visualization runs).
+if (core.config.visuals) {
+    const visualsUrl = new URL('./panplay-visuals.js', entryUrl);
+    visualsUrl.search = entryUrl.search;
+    const visuals = await import(visualsUrl.href);
+    visuals.init(core);
 }

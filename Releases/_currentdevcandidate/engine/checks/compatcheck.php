@@ -115,33 +115,39 @@ if (!$compatible) {
     $detectedBrowserHelpHtml = '';
     if ($detectedBrowserHelp !== null) {
         $detectedBrowserHelpHtml =
-            '<br><a target="_blank" href="' . htmlspecialchars($detectedBrowserHelp[1], ENT_QUOTES, 'UTF-8') . '">' .
+            ' · <a target="_blank" rel="noopener" href="' . htmlspecialchars($detectedBrowserHelp[1], ENT_QUOTES, 'UTF-8') . '">' .
             htmlspecialchars($compatText('compat_detected_browser_link', 'Open the website for your detected browser') . ' (' . $detectedBrowserHelp[0] . ')', ENT_QUOTES, 'UTF-8') .
             '</a>';
     }
 
+    $esc = static function ($value) {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    };
+
     $reasonDescription =
-        htmlspecialchars($compatText('compat_sub_headline', 'The requested content is not supported by your device or software.'), ENT_QUOTES, 'UTF-8') .
-        '<br><br>' .
-        htmlspecialchars($compatText('compat_desc_1', 'This website provides its content to a broad audience, supporting even older browsers.'), ENT_QUOTES, 'UTF-8') .
-        '<br><br>' .
-        htmlspecialchars($compatText('compat_desc_2', 'However, your current software is classified as highly incompatible and insecure. Therefore, the content was not delivered.'), ENT_QUOTES, 'UTF-8') .
-        '<br><br><b>ERR_BLOCKED_BY_SERVER</b>' .
-        '<br><br><b>' . htmlspecialchars($compatText('compat_ts_title', 'Troubleshooting Information'), ENT_QUOTES, 'UTF-8') . '</b>' .
-        '<br>' . htmlspecialchars($compatText('compat_detected_browser', 'Detected Browser'), ENT_QUOTES, 'UTF-8') . ': <code>' . htmlspecialchars($detectedLabel, ENT_QUOTES, 'UTF-8') . '</code>' .
-        '<br>' . htmlspecialchars($compatText('compat_user_agent', 'Full User Agent String'), ENT_QUOTES, 'UTF-8') . ': <code>' . htmlspecialchars($userAgent, ENT_QUOTES, 'UTF-8') . '</code>' .
-        '<br><br><b>' . htmlspecialchars($compatText('compat_recommended_action', 'Recommended action'), ENT_QUOTES, 'UTF-8') . '</b>' .
-        '<br>' . htmlspecialchars($compatText('compat_recommended_desc', 'Please use modern browser software to access this PanPlay instance.'), ENT_QUOTES, 'UTF-8') .
-        '<br><a target="_blank" href="https://browser.pangom.net/">' . htmlspecialchars($compatText('compat_more_help', 'More help and background information'), ENT_QUOTES, 'UTF-8') . '</a>' .
-        '<br><a target="_blank" href="https://www.mozilla.org/firefox/">Firefox</a>' .
-        '<br><a target="_blank" href="https://www.microsoft.com/edge/">Microsoft Edge</a>' .
-        '<br><a target="_blank" href="https://vivaldi.com/">Vivaldi</a>' .
-        $detectedBrowserHelpHtml;
+        '<p>' . $esc($compatText('compat_sub_headline', 'The requested content is not supported by your device or software.')) . '</p>' .
+        '<p>' . $esc($compatText('compat_desc_1', 'This website provides its content to a broad audience, supporting even older browsers.')) . ' ' .
+        $esc($compatText('compat_desc_2', 'However, your current software is classified as highly incompatible and insecure. Therefore, the content was not delivered.')) . '</p>' .
+        '<p><b>' . $esc($compatText('compat_recommended_action', 'Recommended action')) . '</b><br>' .
+        $esc($compatText('compat_recommended_desc', 'Please use modern browser software to access this PanPlay instance.')) . '</p>' .
+        '<p><a target="_blank" rel="noopener" href="https://browser.pangom.net/">' . $esc($compatText('compat_more_help', 'More help and background information')) . '</a>' .
+        ' · <a target="_blank" rel="noopener" href="https://www.mozilla.org/firefox/">Firefox</a>' .
+        ' · <a target="_blank" rel="noopener" href="https://www.microsoft.com/edge/">Microsoft Edge</a>' .
+        ' · <a target="_blank" rel="noopener" href="https://vivaldi.com/">Vivaldi</a>' .
+        $detectedBrowserHelpHtml . '</p>';
+
+    $reasonDetails =
+        '<p><b>' . $esc($compatText('compat_ts_title', 'Troubleshooting Information')) . '</b><br>' .
+        $esc($compatText('compat_ts_desc', 'The system identified the following technical details:')) . '</p>' .
+        '<p>' . $esc($compatText('compat_detected_browser', 'Detected Browser')) . ': <code>' . $esc($detectedLabel) . '</code><br>' .
+        $esc($compatText('compat_user_agent', 'Full User Agent String')) . ': <code>' . $esc($userAgent) . '</code><br>' .
+        '<code>ERR_BLOCKED_BY_SERVER</code></p>';
 
     bluescreen(
         403,
         $compatText('compat_headline', 'Content not supported!'),
-        $reasonDescription
+        $reasonDescription,
+        $reasonDetails
     );
 }
 

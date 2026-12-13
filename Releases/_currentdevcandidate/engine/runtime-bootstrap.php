@@ -2,8 +2,9 @@
 /**
  * PanPlay core runtime bootstrap without interface output.
  *
- * PWF and future interfaces may include this file before rendering their own
- * document. The legacy engine/init.php remains untouched for old releases.
+ * index.php (the PWF interface) includes this file before rendering the
+ * document. The former Bootstrap interface (engine/init.php) was removed in
+ * 0.4.0.0 Foxglove; its last release is Everlasting, Releases/0-1-1-0/1030.
  */
 
 require_once __DIR__ . '/../data/storage.php';
@@ -20,9 +21,16 @@ if (!empty($cfg_debug_mode)) {
 require_once __DIR__ . '/lang_loader.php';
 
 if (!function_exists('bluescreen')) {
-    function bluescreen($blus_error_code = 500, $blus_reason = null, $blus_reason_desc = null)
+    /**
+     * Show a PanPlay error screen (PWF card, no navigation/footer) and stop.
+     *
+     * $blus_reason is the plain-text headline, $blus_reason_desc trusted HTML
+     * for the visible explanation, $blus_details optional trusted HTML shown
+     * in a collapsed "technical details" section.
+     */
+    function bluescreen($blus_error_code = 500, $blus_reason = null, $blus_reason_desc = null, $blus_details = null)
     {
-        global $copyowner, $copyowner_url, $blus_header_path, $blus_footer_path, $lang, $language;
+        global $copyowner, $copyowner_url, $lang, $language;
 
         $text = static function ($key, $fallback) use ($lang) {
             return isset($lang[$key]) ? $lang[$key] : $fallback;
@@ -38,35 +46,28 @@ if (!function_exists('bluescreen')) {
         if ($blus_error_code < 100 || $blus_error_code > 599) {
             $blus_error_code = 500;
         }
-        $blus_reason = $blus_reason === null || $blus_reason === '' ? 'Unhandled exception' : $blus_reason;
-        $blus_reason_desc = $blus_reason_desc ?? '';
+        $blus_reason = $blus_reason === null || $blus_reason === '' ? 'Unhandled exception' : (string) $blus_reason;
 
-        $root = dirname(__DIR__);
-        $headerPath = $root . '/' . ltrim((string) $blus_header_path, '/\\');
-        $footerPath = $root . '/' . ltrim((string) $blus_footer_path, '/\\');
-        $header = is_file($headerPath) ? (string) file_get_contents($headerPath) : '<!doctype html><html><body><main><h1>';
-        $footer = is_file($footerPath) ? (string) file_get_contents($footerPath) : '</main></body></html>';
-        $statusTexts = [403 => 'Forbidden', 404 => 'Not Found', 500 => 'Internal Server Error'];
-        $statusText = $statusTexts[$blus_error_code] ?? 'Server Error';
+        require_once __DIR__ . '/error/error-page.php';
 
-        http_response_code($blus_error_code);
-        $header = str_replace('lang="de"', 'lang="' . htmlspecialchars((string) $language, ENT_QUOTES, 'UTF-8') . '"', $header);
-        $header = str_replace('ðŸ›‘ Unhandled Exception - PanPlay', 'Unhandled Exception - PanPlay', $header);
-        $footer = str_replace('PANPLAY_ERROR_CODE', htmlspecialchars($blus_error_code . ' ' . $statusText, ENT_QUOTES, 'UTF-8'), $footer);
-
-        echo $header;
-        echo '<span jsselect="heading" jsvalues=".innerHTML:msg" jstcache="14">' .
-            htmlspecialchars(sprintf($text('bluescreen_heading', '\'%s\' caused a server error'), 'PanPlay'), ENT_QUOTES, 'UTF-8') . '</span>';
-        echo '<a id="error-information-button" class="hidden" onclick="toggleErrorInformationPopup();" jstcache="0"></a></h1>';
-        echo '<p jsselect="summary" jsvalues=".innerHTML:msg" jstcache="3"><b><u>' .
-            htmlspecialchars($text('bluescreen_exception_label', 'SERVER-Exception') . ': ' . (string) $blus_reason, ENT_QUOTES, 'UTF-8') .
-            '</u></b><br>' . htmlspecialchars($text('bluescreen_explanation_label', 'Explanation'), ENT_QUOTES, 'UTF-8') . ': ' .
-            (string) $blus_reason_desc . '<br><br>';
-        $operatorLink = '<a href="' . htmlspecialchars((string) $copyowner_url, ENT_QUOTES, 'UTF-8') . '" target="_blank">' .
+        $operatorLink = '<a href="' . htmlspecialchars((string) $copyowner_url, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">' .
             htmlspecialchars((string) $copyowner, ENT_QUOTES, 'UTF-8') . '</a>';
-        echo sprintf($text('bluescreen_operator_hint', 'Go back to the previous page. If the problem persists, inform the server operator (%s).'), $operatorLink) . '</p>';
-        echo $footer;
-        exit;
+
+        panplayRenderErrorPage(
+            $blus_error_code,
+            $blus_reason,
+            (string) ($blus_reason_desc ?? ''),
+            (string) ($blus_details ?? ''),
+            [
+                'lang' => (string) $language,
+                'action_label' => $text('error_back_label', 'Back to PanPlay'),
+                'detail_label' => $text('error_details_label', 'Technical details'),
+                'operator_html' => sprintf(
+                    $text('bluescreen_operator_hint', 'If the problem persists, inform the server operator (%s).'),
+                    $operatorLink
+                ),
+            ]
+        );
     }
 }
 

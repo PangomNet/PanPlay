@@ -23,8 +23,8 @@ Inspired by Flowers 🌹🌷
 - 0.1.0.2  1031  Everlasting
 - 0.2.0.9  1040  Fennel
 - 0.3.0.0  1050  Fieldrush
-- 0.3.0.0  1051  Fieldrush <--------
-- ?.?.?.?    Foxglove
+- 0.3.0.0  1051  Fieldrush
+- 0.4.0.0  1060  Foxglove <--------
 - ?.?.?.?    Goosefoot
 - ?.?.?.?    Holly
 - ?.?.?.?    Hortensia

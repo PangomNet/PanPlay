@@ -3,14 +3,14 @@
   "schemaVersion": 1,
   "id": "the-player",
   "name": "The Player",
-  "description": "Translucent charcoal player chrome with teal controls.",
+  "description": "PanPlay's own look after the PanPlay website: near-black with a deep red glow, coral-red controls, rounded Rondalo headings.",
   "category": "media",
   "tags": [
     "media-player-heritage",
-    "teal"
+    "red"
   ],
   "removable": true,
-  "provenance": "Rebuilt in PWF from a design of the oOPlay/PanPlay player (engine/style/theme/default.php).",
+  "provenance": "PanPlay's default theme; colors, gradient bar, corner rounding and the Rondalo display face follow the PanPlay website (play.pangom.net). Rondalo ships in rscs/fonts/.",
   "assets": [],
   "version": "0.1.0-alpha.7",
   "pwfVersion": ">=0.1.0-alpha.7 <0.2.0",

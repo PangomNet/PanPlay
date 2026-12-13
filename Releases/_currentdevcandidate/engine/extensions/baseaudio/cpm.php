@@ -408,16 +408,17 @@ function panplayCpmEnforceBaseaudio(string $url)
         };
 
         $reason = $cpmText('cpm_block_headline', 'Content blocked by PanPlay CPM');
-        $description =
-            htmlspecialchars($cpmText('cpm_block_desc', 'The requested baseaudio URL is blocked by this PanPlay instance policy.')) .
-            '<br><br><b>' . htmlspecialchars($cpmText('cpm_block_source', 'Matched rule source')) . ':</b> ' . $source .
-            '<br><b>' . htmlspecialchars($cpmText('cpm_block_rule', 'Matched rule')) . ':</b> <code>' . $ruleText . '</code>' .
-            '<br><br><a target="_blank" href="' . htmlspecialchars($cpmInfoUrl) . '">' . htmlspecialchars($cpmText('cpm_more_info', 'More information about this content policy')) . '</a>';
+        $description = '<p>' . htmlspecialchars($cpmText('cpm_block_desc', 'The requested baseaudio URL is blocked by this PanPlay instance policy.')) . '</p>' .
+            '<p><a target="_blank" rel="noopener" href="' . htmlspecialchars($cpmInfoUrl) . '">' . htmlspecialchars($cpmText('cpm_more_info', 'More information about this content policy')) . '</a></p>';
+        $details =
+            '<p><b>' . htmlspecialchars($cpmText('cpm_block_source', 'Matched rule source')) . ':</b> ' . $source .
+            '<br><b>' . htmlspecialchars($cpmText('cpm_block_rule', 'Matched rule')) . ':</b> <code>' . $ruleText . '</code></p>';
 
         bluescreen(
             403,
             $reason,
-            $description
+            $description,
+            $details
         );
     }
 }

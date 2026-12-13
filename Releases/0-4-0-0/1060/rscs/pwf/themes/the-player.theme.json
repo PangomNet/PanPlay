@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schemas/theme.schema.json",
+  "schemaVersion": 1,
+  "id": "the-player",
+  "name": "The Player",
+  "description": "PanPlay's own look after the PanPlay website: near-black with a deep red glow, coral-red controls, rounded Rondalo headings.",
+  "category": "media",
+  "tags": [
+    "media-player-heritage",
+    "red"
+  ],
+  "removable": true,
+  "provenance": "PanPlay's default theme; colors, gradient bar, corner rounding and the Rondalo display face follow the PanPlay website (play.pangom.net). Rondalo ships in rscs/fonts/.",
+  "assets": [],
+  "version": "0.1.0-alpha.7",
+  "pwfVersion": ">=0.1.0-alpha.7 <0.2.0",
+  "license": "MIT",
+  "styles": [
+    "the-player.css"
+  ],
+  "modes": [
+    "light",
+    "dark"
+  ]
+}
