@@ -192,6 +192,7 @@ $lang = array(
     'play_action_label' => 'Start playback',
     'mute_action_label' => 'Mute',
     'volume_label' => 'Volume',
+    'seek_label' => 'Position in track',
     'cast_action_label' => 'Play on a Google Cast device',
     'pause_action_label' => 'Pause playback',
     'unmute_action_label' => 'Unmute',

@@ -187,6 +187,7 @@ $lang = array(
     'play_action_label' => 'Avvia la riproduzione',
     'mute_action_label' => 'Disattiva audio',
     'volume_label' => 'Volume',
+    'seek_label' => 'Posizione nel brano',
     'cast_action_label' => 'Riproduci su un dispositivo Google Cast',
     'pause_action_label' => 'Metti in pausa',
     'unmute_action_label' => 'Riattiva audio',

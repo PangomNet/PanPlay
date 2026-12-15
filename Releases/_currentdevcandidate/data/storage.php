@@ -19,9 +19,9 @@ $pro_name           = '<i class="fas fa-music"></i> Pan<span class="pangomfont t
 $pro_name_noformat  = '<i class="fas fa-music"></i> PanPlay'; //⚠
 $pro_name_cleartext = 'PanPlay'; //⚠
 $pro_version        = '0.4.0.0'; //⚠
-$pro_buildversion   = '1060'; //⚠
+$pro_buildversion   = '1061'; //⚠
 $pro_version_name   = 'Foxglove'; //⚠
-$pro_releasedate    = 'TBD – in development'; //⚠ Not an actual date while the build is in progress. Set this to the real release date (the day it actually ships) once 0.3.0.0/Build 1050/Fieldrush is finished — not before.
+$pro_releasedate    = '15.12.2026'; //⚠ Not an actual date while the build is in progress. Set this to the real release date (the day it actually ships) once 0.3.0.0/Build 1050/Fieldrush is finished — not before.
 $is_prerelase       = true; // Set to true only for unstable test builds that should show the prerelease warning.
 
 // --- Vendor & Hoster Info ---

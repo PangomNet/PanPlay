@@ -1,4 +1,9 @@
-﻿0.4.0.0 Foxglove [Build 1060] (Prerelease)
+﻿0.4.0.0 Foxglove [Build 1061] (Prerelease)
+- Seek bar above the player bar for sources with a known length (local files, finite streams): current time, total time, drag or click to jump; hidden for live streams.
+- Switching to a local file now changes the whole interface, not just title and cover: the station's logo/name, history, schedule, station info, description marquee, live strip and accent colour are removed, polling of the station stops, the header shows the file source. (Switching to another station or stream address reloads the page and was already correct.)
+- Mobile: the visualization dropdown no longer overlaps the cover.
+
+0.4.0.0 Foxglove [Build 1060] (Prerelease)
 - Started work on this build (Milestone 2):
     - Removed the former Bootstrap interface completely. The Pangom Web Framework is now PanPlay's only interface. index.php is the PWF page itself (it used to forward to a separate index-alpha.php, which no longer exists). The last Bootstrap-based release is 0.1.1.0 Everlasting, preserved in Releases/0-1-1-0/1030.
     - Removed everything that only served the Bootstrap interface: the old start-up chain (engine/init, post-init, config, usersettings, webapi, ver), the Bootstrap-era theme engine and styles (engine/style, including Font Awesome and the loader/animation styles), the offline handler, the subdomain check, the central error log and its network-error pages, each extension's old interface files (top bar, player UI, modals, script loaders, laut.fm JS tools, extension options, Cast and Media Session scripts, placeholder images), the whole src/ folder (Bootstrap, jQuery, AOS, Swiper, GLightbox and other bundled libraries), and the Bootstrap and loader scripts.

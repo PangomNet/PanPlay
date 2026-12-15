@@ -429,6 +429,7 @@ export function init(core) {
     }
 
     function syncLautSongUi({ song = {}, title = '', artist = '', artwork = '' }) {
+        if (!stationActive) return;
         if (artwork) {
             setArtwork('[data-panplay-cover]', '[data-panplay-cover-fallback]', artwork, `${i18n.artworkAltPrefix || 'Bild zu'} ${artist}`);
         }
@@ -446,12 +447,15 @@ export function init(core) {
         }
     }
 
+    let stationActive = true;
+
     async function loadLautData() {
         try {
             const [station, currentSong, history, schedule, listeners] = await Promise.all([
                 fetchJson(), fetchJson('/current_song'), fetchJson('/last_songs'), fetchJson('/schedule'),
                 fetchJson('/listeners').catch(() => null),
             ]);
+            if (!stationActive) return;
             station.listeners = typeof listeners === 'number' ? listeners : (listeners?.listeners ?? listeners?.current ?? '');
             updateStation(station);
             const detailed = Array.isArray(history) && history[0] ? history[0] : {};
@@ -469,6 +473,7 @@ export function init(core) {
             const [station, currentSong, history] = await Promise.all([
                 fetchJson(), fetchJson('/current_song'), fetchJson('/last_songs'),
             ]);
+            if (!stationActive) return;
             updateStation(station);
             const detailed = Array.isArray(history) && history[0] ? history[0] : {};
             updateSong({ ...detailed, ...currentSong, artist: { ...(detailed.artist || {}), ...(currentSong.artist || {}) } });
@@ -484,5 +489,20 @@ export function init(core) {
     document.addEventListener('panplay:songchange', (event) => syncLautSongUi(event.detail || {}));
 
     loadLautData();
-    window.setInterval(refreshLautNowPlaying, 30000);
+    const pollTimer = window.setInterval(refreshLautNowPlaying, 30000);
+
+    // The visitor switched to a local file without reloading: stop following the station and drop
+    // everything that belongs to it (the interface part is reset by panplay-source.js).
+    document.addEventListener('panplay:sourcechange', () => {
+        stationActive = false;
+        window.clearInterval(pollTimer);
+        mediaState.station = null;
+        mediaState.currentPlaylistKey = null;
+        mediaState.currentPlaylistName = '';
+        document.documentElement.style.removeProperty('--pwf-color-accent');
+        document.documentElement.style.removeProperty('--pwf-route-accent');
+        document.body.style.removeProperty('--panplay-station-accent');
+        document.querySelectorAll('[data-panplay-live-strip], [data-panplay-current-show], [data-panplay-rich-grid]').forEach((element) => { element.hidden = true; });
+        setMarquee('');
+    }, { once: true });
 }

@@ -6,7 +6,7 @@ require_once __DIR__ . '/engine/extensions/pwf-slot-loader.php';
 require_once __DIR__ . '/engine/theme-catalog.php';
 require_once __DIR__ . '/engine/tc/retriever.php';
 
-const PANPLAY_ASSET_VERSION = '1060.24';
+const PANPLAY_ASSET_VERSION = '1061.1';
 const PANPLAY_CHANNEL = 'Milestone 2';
 const PWF_VERSION_USED = '0.1.0-alpha.7';
 const PWF_COMMIT_USED = '5e30d66';
@@ -517,6 +517,7 @@ $clientConfigJson = json_encode($clientConfig, JSON_UNESCAPED_UNICODE | JSON_UNE
 
 <?php if ($marqueeEnabled): ?><div class="pwf-app__framework-divider panplay-marquee" data-panplay-marquee role="region" aria-label="<?= h($t('marquee_label', 'Beschreibung')) ?>" hidden><span class="panplay-marquee__viewport"><span class="panplay-marquee__track" data-panplay-marquee-track></span></span></div><?php endif; ?>
 <?php panplayLoadPwfSlot($mode, 'live-strip'); ?>
+<div class="panplay-seek" data-panplay-seek hidden><span class="panplay-seek__time" data-panplay-seek-current>0:00</span><label class="panplay-visually-hidden" for="panplay-seek"><?= h($t('seek_label', 'Position im Titel')) ?></label><input id="panplay-seek" class="pwf-range" type="range" min="0" max="1000" step="1" value="0" data-panplay-seek-range><span class="panplay-seek__time" data-panplay-seek-total>0:00</span></div>
 <footer class="pwf-app__footer panplay-transport"><div class="pwf-app__footer-inner">
     <button class="panplay-transport__meta" type="button" data-panplay-open-current<?= !$showNowPlaying ? ' disabled' : '' ?>><span class="panplay-transport__art"><img data-panplay-transport-art alt=""<?= $baseArtwork === '' ? ' hidden' : ' src="' . h($baseArtwork) . '"' ?>><span data-panplay-transport-art-fallback<?= $baseArtwork !== '' ? ' hidden' : '' ?> aria-hidden="true">♪</span></span><span><strong><span class="panplay-swing"><span class="panplay-swing__in" data-panplay-transport-title><?= h($mode === 'Baseaudio' ? $baseTitle : ($station ?: $sourceName)) ?></span></span></strong><small><span class="panplay-swing"><span class="panplay-swing__in" data-panplay-transport-artist><?= h($mode === 'Baseaudio' ? ($baseArtist ?: 'Baseaudio') : ($mode === 'laut.fm' ? 'laut.fm' : '')) ?></span></span></small></span></button>
     <div class="panplay-transport__desktop-controls">

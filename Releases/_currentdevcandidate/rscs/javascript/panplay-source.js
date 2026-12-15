@@ -12,7 +12,7 @@ export function init(core) {
     const root = document.querySelector('[data-panplay-source-chooser]');
     if (!root || !media) return;
     initSearch(root, config, i18n);
-    initLocalFile(root, i18n, { media, showView, setText, updateSong, setArtwork, setPlaybackStatus });
+    initLocalFile(root, i18n, { media, showView, setText, updateSong, setArtwork, setPlaybackStatus, setMarquee: core.setMarquee, mediaState: core.mediaState });
 }
 
 // --- laut.fm station search ---------------------------------------------------
@@ -132,7 +132,7 @@ function initSearch(root, config, i18n) {
 // --- Local file ---------------------------------------------------------------
 
 function initLocalFile(root, i18n, core) {
-    const { media, showView, setText, updateSong, setArtwork, setPlaybackStatus } = core;
+    const { media, showView, setText, updateSong, setArtwork, setPlaybackStatus, setMarquee, mediaState } = core;
     const fileInput = root.querySelector('[data-panplay-source-file]');
     const fileStatus = root.querySelector('[data-panplay-source-file-status]');
     if (!fileInput) return;
@@ -160,14 +160,17 @@ function initLocalFile(root, i18n, core) {
         if (tags.picture) coverUrl = URL.createObjectURL(new Blob([tags.picture.data], { type: tags.picture.mime }));
 
         media.src = objectUrl;
+        leaveStationUi({ i18n, title, setMarquee, mediaState, showView });
         document.body.dataset.panplaySource = title;
-        document.body.dataset.panplayMode = 'local';
         document.querySelectorAll('[data-panplay-play], [data-panplay-mute], [data-panplay-mobile-volume-toggle]').forEach((button) => { button.disabled = false; });
         document.querySelectorAll('[data-panplay-cast]').forEach((button) => { button.hidden = true; });
 
         setText('[data-panplay-title]', title);
         setText('[data-panplay-artist]', artist);
-        if (coverUrl) setArtwork('[data-panplay-cover]', '[data-panplay-cover-fallback]', coverUrl, title);
+        if (coverUrl) {
+            setArtwork('[data-panplay-cover]', '[data-panplay-cover-fallback]', coverUrl, title);
+            setArtwork('[data-panplay-transport-art]', '[data-panplay-transport-art-fallback]', coverUrl, title);
+        }
         updateSong({ title, artist: { name: artist }, album: tags.album || '', image: coverUrl, format: file.type || '' });
 
         showView('player', false);
@@ -176,6 +179,37 @@ function initLocalFile(root, i18n, core) {
         window.history.replaceState({ view: 'player' }, '', url);
         media.play().catch(() => setPlaybackStatus(i18n.startFailedStatus || 'Wiedergabe konnte nicht gestartet werden'));
     });
+}
+
+// A local file replaces the whole source in place, without a page reload: the interface must stop
+// presenting the previous source (a station's logo, description, history, schedule, accent colour ...).
+function leaveStationUi({ i18n, title, setMarquee, mediaState, showView }) {
+    const previous = document.body.dataset.panplayMode;
+    document.body.dataset.panplayMode = 'local';
+    mediaState.song = null;
+    document.dispatchEvent(new CustomEvent('panplay:sourcechange', { detail: { mode: 'local', previous } }));
+    setMarquee?.('');
+
+    // Header brand: no station logo or name any more.
+    const label = i18n.sourceLocalLabel || 'Lokale Datei';
+    document.querySelectorAll('[data-panplay-brand-image]').forEach((image) => { image.hidden = true; image.removeAttribute('src'); });
+    document.querySelectorAll('[data-panplay-brand-note]').forEach((note) => { note.hidden = false; });
+    document.querySelectorAll('[data-panplay-brand-label]').forEach((node) => { node.textContent = label; });
+    const mobileLabel = document.querySelector('[data-panplay-mobile-label]');
+    if (mobileLabel) mobileLabel.textContent = title;
+
+    // Station covers and backgrounds back to the neutral note; a cover from the file is set afterwards.
+    [['[data-panplay-cover]', '[data-panplay-cover-fallback]'], ['[data-panplay-transport-art]', '[data-panplay-transport-art-fallback]']].forEach(([imageSelector, fallbackSelector]) => {
+        const image = document.querySelector(imageSelector);
+        if (image) { image.hidden = true; image.removeAttribute('src'); }
+        const fallback = document.querySelector(fallbackSelector);
+        if (fallback) fallback.hidden = false;
+    });
+    document.querySelector('[data-panplay-background]')?.style.removeProperty('--panplay-station-background-image');
+
+    // Views that only make sense for the previous source are hidden (see panplay.css) - leave them.
+    const active = document.querySelector('[data-panplay-view-panel]:not([hidden])')?.dataset.panplayViewPanel;
+    if (['history', 'schedule', 'station', 'fileinfo'].includes(active)) showView('player', false);
 }
 
 // --- Minimal ID3v2 reader (title, artist, album, cover) -------------------------

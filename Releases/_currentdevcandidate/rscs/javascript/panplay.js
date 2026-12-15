@@ -43,6 +43,7 @@ function cleanTrackTitle(value, artist = '') {
 
 function mobileViewLabel(view = body.dataset.panplayView || 'player') {
     if (view !== 'player') return labels[view] || labels.player || 'Player';
+    if (body.dataset.panplayMode === 'local') return mediaState.song?.title || labels.player || 'Player';
     if (mode === 'laut.fm') return mediaState.station?.display_name || mediaState.station?.name || stationId || labels.player || 'Player';
     if (mode === 'Baseaudio') {
         const artist = mediaState.song?.artist?.name || '';
@@ -278,6 +279,48 @@ if (media) {
 
 // Keyboard shortcuts modelled on YouTube / YouTube Music: K or Space play/pause, M mute, Up/Down volume,
 // Left/Right 5 s and J/L 10 s (files only), 0-9 jump to 0-90 %, Home to the start.
+// Seek bar above the player bar: only shown while the source has a known length (files, finite
+// streams); a live stream has no duration and so no bar.
+function initSeekBar() {
+    const bar = document.querySelector('[data-panplay-seek]');
+    const range = bar?.querySelector('[data-panplay-seek-range]');
+    const current = bar?.querySelector('[data-panplay-seek-current]');
+    const total = bar?.querySelector('[data-panplay-seek-total]');
+    if (!bar || !range || !current || !total) return;
+    let dragging = false;
+    const format = (seconds) => {
+        const whole = Math.max(0, Math.floor(seconds));
+        const h = Math.floor(whole / 3600);
+        const m = Math.floor((whole % 3600) / 60);
+        const s = String(whole % 60).padStart(2, '0');
+        return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+    };
+    const known = () => Number.isFinite(media.duration) && media.duration > 0;
+    const sync = () => {
+        const on = known();
+        bar.hidden = !on;
+        if (!on) return;
+        total.textContent = format(media.duration);
+        if (!dragging) {
+            range.value = String(Math.round((media.currentTime / media.duration) * 1000));
+            current.textContent = format(media.currentTime);
+        }
+        range.setAttribute('aria-valuetext', `${format(media.currentTime)} / ${format(media.duration)}`);
+        range.style.setProperty('--panplay-seek-fill', `${Number(range.value) / 10}%`);
+    };
+    range.addEventListener('input', () => {
+        if (!known()) return;
+        dragging = true;
+        const target = (Number(range.value) / 1000) * media.duration;
+        current.textContent = format(target);
+        range.style.setProperty('--panplay-seek-fill', `${Number(range.value) / 10}%`);
+        media.currentTime = target;
+    });
+    range.addEventListener('change', () => { dragging = false; sync(); });
+    ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked', 'emptied', 'ended'].forEach((name) => media.addEventListener(name, sync));
+    sync();
+}
+
 function initKeyboardShortcuts() {
     if (!media) return;
     const osd = document.createElement('div');
@@ -679,6 +722,7 @@ function initCast() {
 }
 
 initKeyboardShortcuts();
+initSeekBar();
 initShare();
 initPlaylistDownloads();
 initCast();

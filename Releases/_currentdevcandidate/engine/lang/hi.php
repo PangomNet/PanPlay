@@ -187,6 +187,7 @@ $lang = array(
     'play_action_label' => 'प्लेबैक शुरू करें',
     'mute_action_label' => 'म्यूट करें',
     'volume_label' => 'वॉल्यूम',
+    'seek_label' => 'ट्रैक में स्थिति',
     'cast_action_label' => 'Google Cast डिवाइस पर प्ले करें',
     'pause_action_label' => 'प्लेबैक रोकें',
     'unmute_action_label' => 'अनम्यूट करें',

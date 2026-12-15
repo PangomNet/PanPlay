@@ -191,6 +191,7 @@ $lang = array(
     'play_action_label' => 'Start afspilning',
     'mute_action_label' => 'Slaa lyden fra',
     'volume_label' => 'Lydstyrke',
+    'seek_label' => 'Position i nummeret',
     'cast_action_label' => 'Afspil paa en Google Cast-enhed',
     'pause_action_label' => 'Sat afspilning paa pause',
     'unmute_action_label' => 'Slaa lyden til',

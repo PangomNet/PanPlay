@@ -1,0 +1,80 @@
+/*
+ * The Player: PanPlay's own look, following the PanPlay website (play.pangom.net):
+ * near-black base with a deep red glow, coral-red controls, the red/black/violet gradient bar,
+ * soft rounded corners and the rounded Rondalo display face for headings.
+ * Light and dark variants follow data-pwf-color-scheme through light-dark().
+ */
+@font-face {
+  font-family: "Rondalo";
+  src: url("../../fonts/rondalo.woff") format("woff"), url("../../fonts/rondalo.ttf") format("truetype");
+  font-display: swap;
+}
+
+[data-pwf-theme="the-player"] {
+  --pwf-font-display: "Rondalo", "Readex Pro", ui-rounded, "Nunito", var(--pwf-font-sans);
+  --pwf-radius-sm: 0.65rem;
+  --pwf-radius-md: 1.05rem;
+  --pwf-radius-lg: 1.5rem;
+  --pwf-color-accent: light-dark(#c9302a, #ff6f60);
+  --pwf-color-accent-hover: light-dark(#a82520, #ff8c7f);
+  --pwf-color-on-accent: light-dark(#ffffff, #2b0805);
+  --pwf-color-canvas: light-dark(#f6efed, #161616);
+  --pwf-color-canvas-accent: light-dark(rgba(214,60,48,.15), rgba(161,0,0,.38));
+  --pwf-color-surface: light-dark(rgba(255,255,255,.78), rgba(34,26,26,.62));
+  --pwf-color-surface-solid: light-dark(#ffffff, #201a1a);
+  --pwf-color-surface-muted: light-dark(#f1dcd8, #3b2220);
+  --pwf-color-text: light-dark(#1d1413, #f4f4f4);
+  --pwf-color-text-muted: light-dark(#5a4846, #cdbfbc);
+  --pwf-color-border: light-dark(rgba(60,20,16,.2), rgba(255,255,255,.2));
+  --pwf-color-focus: light-dark(#b32822, #ffb0a6);
+  --pwf-color-danger: light-dark(#b3231b, #ff9a9a);
+  --pwf-color-on-danger: light-dark(#ffffff, #2b0505);
+  --pwf-color-warning: light-dark(#8a5300, #ffd43b);
+  --pwf-color-on-warning: light-dark(#ffffff, #171717);
+  --pwf-color-success: light-dark(#1a6b40, #63e6be);
+  --pwf-color-on-success: light-dark(#ffffff, #06291d);
+  --pwf-color-info: light-dark(#0a5d87, #8ed0f7);
+  --pwf-color-backdrop: light-dark(rgba(30,12,10,.5), rgba(0,0,0,.72));
+  --pwf-shell-header: light-dark(rgba(255,255,255,.72), rgba(24,18,18,.7));
+  --pwf-shell-stage: light-dark(#f8f2f0, #161616);
+  --pwf-shell-footer: light-dark(rgba(240,226,223,.92), rgba(28,21,21,.78));
+  --pwf-shell-divider: light-dark(#e6d3cf, #2c2222);
+  --pwf-blur-surface: 40px;
+}
+
+/* The website's signature bar: grey, red, black, violet. */
+[data-pwf-theme="the-player"] .pwf-app__header {
+  background: linear-gradient(100deg, light-dark(#d9d4d4, #5f5a5a) 0%, light-dark(#f3d8d3, #1a1111) 24%, light-dark(#f2a89d, #b01a12) 58%, light-dark(#f4ecee, #0a0707) 84%, light-dark(#dccbe0, #5e0a3c) 100%);
+  color: light-dark(#24100e, #fff);
+  box-shadow: inset 0 1px light-dark(rgba(255,255,255,.8), rgba(255,255,255,.08)), 0 .75rem 2rem light-dark(rgba(60,20,16,.16), rgba(0,0,0,.34));
+}
+
+/* Coral-red controls. */
+[data-pwf-theme="the-player"] :is(.pwf-button:not(.pwf-button--secondary, .pwf-button--quiet, .pwf-button--success, .pwf-button--warning, .pwf-button--danger, .pwf-button--glass, .pwf-button--glass-accent)) {
+  background: linear-gradient(145deg, #ec4535, #b82a20);
+  color: #fff;
+  box-shadow: inset 0 1px rgba(255,255,255,.26), 0 .25rem .8rem rgba(185,42,32,.28);
+}
+[data-pwf-theme="the-player"] :is(.pwf-button:not(.pwf-button--secondary, .pwf-button--quiet, .pwf-button--success, .pwf-button--warning, .pwf-button--danger, .pwf-button--glass, .pwf-button--glass-accent)):hover {
+  background: linear-gradient(145deg, #f95a49, #c9312a);
+}
+[data-pwf-theme="the-player"] .pwf-button--quiet { color: light-dark(#b3241d, #ff8a7c); }
+[data-pwf-theme="the-player"] .pwf-hero__visual-mark { background: linear-gradient(145deg, #f94e41, #8c1410); }
+[data-pwf-theme="the-player"] :is(.pwf-card, .pwf-panel, .pwf-navbar) {
+  border-color: light-dark(rgba(60,20,16,.14), rgba(255,255,255,.12));
+  box-shadow: inset 0 1px light-dark(rgba(255,255,255,.7), rgba(255,255,255,.045)), var(--pwf-shadow-sm);
+}
+[data-pwf-theme="the-player"] .pwf-player { border-bottom: .22rem solid var(--pwf-color-accent); }
+[data-pwf-theme="the-player"] :is(h1, h2, .pwf-panel__title, .pwf-card__title, .pwf-dialog__title, .pwf-app__brand) { font-family: var(--pwf-font-display); font-weight: 500; letter-spacing: .01em; }
+[data-pwf-theme="the-player"] :is(.pwf-dropdown__menu, .pwf-accordion__item, .pwf-table, .pwf-list-group__item, .pwf-tabs__panel, .pwf-input, .pwf-select, .pwf-textarea, .pwf-file) { background: var(--pwf-color-surface-solid); color: var(--pwf-color-text); }
+[data-pwf-theme="the-player"] :is(.pwf-dropdown__menu a, .pwf-dropdown__menu button):hover,
+[data-pwf-theme="the-player"] .pwf-accordion__item[open] summary { background: var(--pwf-color-surface-muted); color: var(--pwf-color-text); }
+[data-pwf-theme="the-player"] :is(.pwf-dialog, .pwf-overlay, .pwf-sheet) { background: light-dark(rgba(250,244,242,.9), rgba(32,24,24,.84)); color: var(--pwf-color-text); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); }
+[data-pwf-theme="the-player"] :is(#quick-settings, #pwf-settings) .pwf-overlay__header { background: linear-gradient(135deg, #8f8f8f 0%, #000 27%, #d90000 57%, #010101 84%, #6b003e 100%); color: #fff; }
+[data-pwf-theme="the-player"] :is(#quick-settings, #pwf-settings) .pwf-overlay__header :is(.pwf-eyebrow, h2, .pwf-overlay__close) { color: #fff; }
+[data-pwf-theme="the-player"] .pwf-player__controls { background: light-dark(rgba(244,232,229,.94), rgba(30,22,22,.92)); backdrop-filter: blur(40px); }
+[data-pwf-theme="the-player"] :is(.pwf-player__meta, .pwf-player__queue button) { background: var(--pwf-color-surface-solid); color: var(--pwf-color-text); }
+[data-pwf-theme="the-player"] .pwf-brandmark { border-color: light-dark(rgba(60,20,16,.3), rgba(255,255,255,.24)); }
+[data-pwf-theme="the-player"] .pwf-brandmark > span:nth-child(1) { background: #7a1410; color: #fff; }
+[data-pwf-theme="the-player"] .pwf-brandmark > span:nth-child(2) { background: light-dark(#ffffff, #161616); color: light-dark(#1d1413, #fff); }
+[data-pwf-theme="the-player"] .pwf-brandmark > span:nth-child(3) { background: #f94e41; color: #fff; }

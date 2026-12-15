@@ -191,6 +191,7 @@ $lang = array(
     'play_action_label' => 'Afspelen starten',
     'mute_action_label' => 'Dempen',
     'volume_label' => 'Volume',
+    'seek_label' => 'Positie in het nummer',
     'cast_action_label' => 'Afspelen op een Google Cast-apparaat',
     'pause_action_label' => 'Afspelen pauzeren',
     'unmute_action_label' => 'Dempen opheffen',

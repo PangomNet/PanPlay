@@ -188,6 +188,7 @@ $lang = array(
     'play_action_label' => '开始播放',
     'mute_action_label' => '静音',
     'volume_label' => '音量',
+    'seek_label' => '曲目位置',
     'cast_action_label' => '在 Google Cast 设备上播放',
     'pause_action_label' => '暂停播放',
     'unmute_action_label' => '取消静音',

@@ -192,6 +192,7 @@ $lang = array(
     'play_action_label' => 'Wiedergabe starten',
     'mute_action_label' => 'Stummschalten',
     'volume_label' => 'Lautstärke',
+    'seek_label' => 'Position im Titel',
     'cast_action_label' => 'Auf Google Cast-Gerät wiedergeben',
     'pause_action_label' => 'Wiedergabe pausieren',
     'unmute_action_label' => 'Ton einschalten',

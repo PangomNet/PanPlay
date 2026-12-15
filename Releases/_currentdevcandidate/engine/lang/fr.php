@@ -192,6 +192,7 @@ $lang = array(
     'play_action_label' => 'Demarrer la lecture',
     'mute_action_label' => 'Couper le son',
     'volume_label' => 'Volume',
+    'seek_label' => 'Position dans le titre',
     'cast_action_label' => 'Lire sur un appareil Google Cast',
     'pause_action_label' => 'Mettre en pause',
     'unmute_action_label' => 'Retablir le son',
