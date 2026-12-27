@@ -4,7 +4,7 @@ $css = <<<'CSS'
 :root { color-scheme:dark; --light-surface:rgba(25,27,32,.86); --light-strong:rgba(16,18,22,.94); --light-border:rgba(255,255,255,.2); }
 html, body { color:#fff; background-color:#f3f4f7; }
 body, button, input, select, textarea { letter-spacing:0; }
-#blurlayer { position:fixed; inset:0; z-index:-100; background:rgba(235,239,246,.2); -webkit-backdrop-filter:blur(25px) saturate(90%); backdrop-filter:blur(25px) saturate(90%); }
+#blurlayer { position:fixed; inset:0; z-index:0; pointer-events:none; background:rgba(235,239,246,.2); -webkit-backdrop-filter:blur(25px) saturate(90%); backdrop-filter:blur(25px) saturate(90%); }
 #topnavbar, #playercontrolbar, #oop_player { color:#fff !important; background:var(--light-surface) !important; border-color:var(--light-border) !important; -webkit-backdrop-filter:blur(34px) saturate(100%); backdrop-filter:blur(34px) saturate(100%); }
 #topnavbar *, #playercontrolbar *, #oop_player h1, #oop_player h2, #oop_player h3, #oop_player h4, #oop_player h5, #oop_player p, #oop_player span, #oop_player small, #oop_player a, #oolfm_current_song, #oolfm_currentshow, #oolfm_current_song *, #oolfm_currentshow * { color:#fff !important; }
 .modal-backdrop.show { opacity:.68; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }

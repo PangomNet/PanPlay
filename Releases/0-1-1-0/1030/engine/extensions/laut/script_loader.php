@@ -394,7 +394,6 @@ var historyData = function(lastSongs) {
         var seconds = currentSong_length_raw % 60;
         var currentSong_length = minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
   var currentSong_image = lastSongs[0].artist.image;
-  var currentSong_background = lastSongs[0].artist.image;
   var currentSong_thumb = lastSongs[0].artist.thumb;
   currentSongTitle = lastSongs[0].title;
 currentArtistName = lastSongs[0].artist.name;
@@ -447,15 +446,12 @@ if (currentSong_genre) {
 if (currentSong_image) {
     var lfm_images = currentSong_image;
     var currentAlbumArtUrl = currentSong_image;
-    var lfm_images_bg = currentSong_background;
     var alt_txt = currentSong;
     var current_song_modal_img = lfm_images
 
 } else {
     var lfm_images = "https://api.laut.fm/station/{$lfmstream}/images/station";
     var currentAlbumArtUrl = "https://api.laut.fm/station/{$lfmstream}/images/station";
-    //var lfm_images_bg = "engine/extensions/laut/lautbg.png";
-    var lfm_images_bg = "https://api.laut.fm/station/{$lfmstream}/images/station";
     var alt_txt = currentSong;
     var current_song_modal_img = "rscs/imglibs/misc/music/audionote.png"
 }
@@ -470,8 +466,6 @@ if (currentSong_image) {
 
 var songcover_template = "<img id='songcover' class='pp_songcover mx-auto d-block img-fluid' src='" + lfm_images + "' alt='" + alt_txt + "'>";
 var current_song_modal_img_html = "<img id='songcover' class='mx-auto d-block img-fluid' src='" + current_song_modal_img + "' style='width: 100%; max-width: 512px; max-height: 512px; min-width: 48px; min-height: 48px; height: auto; cursor: pointer;' alt='" + alt_txt + "'>";
-var bg_template = lfm_images_bg;
-var bg_template_css = "<style>body{ background-image: url('" + bg_template + "') !important;</style>";
 
 try {
         if ('mediaSession' in navigator) {
@@ -505,7 +499,7 @@ try {
 
 updateElementById('api_lfm_current_song_live_img', songcover_template);
 updateElementById('current_song_modal_songcovercontainer', songcover_template);
-updateElementById('bgscriptcssholder', bg_template_css);
+document.body.style.setProperty('background-image', 'url(' + JSON.stringify(lfm_images) + ')', 'important');
 updateElementById('api_lfm_current_song3', template_currentsong_lbl_holder);
 updateElementById('currentsong_modal_title', currentSong);
 updateElementById('currentsong_modal_titel_lbl', currentSongTitle);
@@ -569,7 +563,7 @@ function handleLiveLabelWithLbnCheck() {
 // Funktion für die Standard-Logik (prüft NUR auf livedata.live)
 function handleLiveLabelDefault(response) { 
     if (response && response.live === true) { 
-        updateElementById('api_lfm_song_live', "<span class='badge bg-danger text-white' data-bs-toggle='modal' data-bs-target='#sendeplan_modal'><i class='fas fa-fa-wifi'></i> LIVE</span>");
+        updateElementById('api_lfm_song_live', "<span class='badge bg-danger text-white' data-bs-toggle='modal' data-bs-target='#sendeplan_modal'><i class='fas fa-wifi'></i> LIVE</span>");
     } else {
         updateElementById('api_lfm_song_live', '');
     }

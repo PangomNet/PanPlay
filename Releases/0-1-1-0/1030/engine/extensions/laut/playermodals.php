@@ -129,7 +129,7 @@ $stationinfomodal_code = <<<HTML
     <div class="modal-dialog modal-fullscreen-md-down modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="aboutModaltitleLabel"><i class="fa-solid fa-radio"></i> $lfmstream</h5>
+                <h5 class="modal-title" id="aboutModaltitleLabel"><i class="fas fa-broadcast-tower"></i> $lfmstream</h5>
                 <button type="button" class="btn btn-outline-danger rounded-circle" data-bs-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
             </div>
             <div class="modal-body">

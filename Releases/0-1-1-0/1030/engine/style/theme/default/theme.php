@@ -80,7 +80,8 @@
              position: absolute;
              top: 0;
              left: 0;
-             z-index: -100;
+             z-index: 0;
+             pointer-events: none;
              width: 100%;
              height: 100vh;
              -webkit-backdrop-filter: blur(25px); /* Für Safari */
